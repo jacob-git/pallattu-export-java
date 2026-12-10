@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build and verify release artifacts
+        run: ./mvnw -B -Prelease clean verify
+      - name: Collect release artifacts
+        run: |
+          mkdir -p release-assets
+          cp pallattu-export-core/target/pallattu-export-core-*.jar release-assets/
+          cp pallattu-pptx/target/pallattu-pptx-*.jar release-assets/
+          cp pallattu-pdf/target/pallattu-pdf-*.jar release-assets/
+          rm -f release-assets/original-*.jar
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" release-assets/*.jar \
+            --title "Pallattu Export for Java ${GITHUB_REF_NAME}" \
+            --generate-notes

@@ -8,7 +8,7 @@ Adopt only the artifact you need:
 
 | Module | Artifact (`groupId: dev.pallattu`) | Third-Party Runtime Dependencies | Purpose |
 | :--- | :--- | :--- | :--- |
-| `pallattu-export-core` | `dev.pallattu:pallattu-export-core` | Zero | `ExportDocument` v1 immutable Java records, builder, deterministic field-path validator, credential guard, and bundled `export-document.v1.schema.json` |
+| `pallattu-export-core` | `dev.pallattu:pallattu-export-core` | Zero | `ExportDocument` v1 immutable Java records, builder, validator, credential guard, `ExportDocumentJson`, `ExportTemplateRenderer`, and bundled `export-document.v1.schema.json` |
 | `pallattu-pptx` | `dev.pallattu:pallattu-pptx` | Zero (depends only on `core`) | Direct ECMA-376 OpenXML `.pptx` generation and existing corporate `.pptx` template filling |
 | `pallattu-pdf` | `dev.pallattu:pallattu-pdf` | Zero (depends only on `core`) | Direct ISO 32000 `.pdf` generation and `@page` print-ready HTML composition |
 
@@ -77,15 +77,72 @@ ExportArtifact filled = PptxTemplateFiller.fill(templateBytes, new PptxTemplateF
 ));
 ```
 
+## JSON Contract & Structured Templates
+
+Parse JSON produced by `@pallattu/export` on the frontend (or stored in a database) without any third-party JSON library, or render reusable JSON templates with `{{placeholders}}`, `when`, `repeatFor`, and `rowsBinding`:
+
+```java
+// 1. Parse and validate ExportDocument v1 JSON from a client request
+ExportDocument parsed = ExportDocumentJson.parseOrThrow(requestBodyJson);
+ExportArtifact pdfFromJson = PdfExporter.export(parsed);
+
+// 2. Render a stored JSON template with runtime report data
+ExportDocument rendered = ExportTemplateRenderer.renderFromJson(templateJson, Map.of(
+    "reportTitle", "Weekly Operating Digest",
+    "rows", queryWeeklyMetrics()
+));
+ExportArtifact weeklyPptx = PptxExporter.export(rendered);
+```
+
+## Spring Boot Integration Examples
+
+Because every module is pure JDK 17+ with zero third-party runtime dependencies, you can drop `pallattu-pdf` or `pallattu-pptx` directly into a Spring Boot application without dependency conflicts.
+
+### REST Download Endpoint
+
+```java
+@RestController
+@RequestMapping("/api/exports")
+public class ReportExportController {
+
+  @PostMapping("/pdf")
+  public ResponseEntity<byte[]> exportPdf(@RequestBody String exportDocumentJson) {
+    ExportDocument doc = ExportDocumentJson.parseOrThrow(exportDocumentJson);
+    ExportArtifact pdf = PdfExporter.export(doc);
+    return ResponseEntity.ok()
+        .contentType(MediaType.APPLICATION_PDF)
+        .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + pdf.fileName() + "\"")
+        .body(pdf.bytes());
+  }
+}
+```
+
+### Scheduled Batch Report Job (`@Scheduled`)
+
+```java
+@Component
+public class WeeklyReportScheduler {
+
+  @Scheduled(cron = "0 0 6 * * MON")
+  public void generateMondayExecutivePack() throws IOException {
+    ExportDocument doc = ExportTemplateRenderer.renderFromJson(loadTemplate(), loadWeeklyData());
+    ExportArtifact pdf = PdfExporter.export(doc);
+    ExportArtifact pptx = PptxExporter.export(doc);
+    deliverReports(pdf, pptx);
+  }
+}
+```
+
 ## Build & Verify Locally
 
 Uses the included Apache Maven Wrapper (requires JDK 17+):
 
 ```bash
 ./mvnw -B verify
+./mvnw -B -Prelease verify
 ```
 
-See [BACKLOG.md](BACKLOG.md) for current implementation status (`J1`, `J2`, and `J3` complete; `J4` planned).
+See [BACKLOG.md](BACKLOG.md) for current implementation status (`J1` through `J4` complete).
 
 ## License
 

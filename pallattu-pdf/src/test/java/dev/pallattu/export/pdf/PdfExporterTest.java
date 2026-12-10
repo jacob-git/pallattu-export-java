@@ -7,6 +7,7 @@ import dev.pallattu.export.core.ExportBlock;
 import dev.pallattu.export.core.ExportDocument;
 import dev.pallattu.export.core.ExportPageSettings;
 import dev.pallattu.export.core.ExportSection;
+import dev.pallattu.export.core.ExportTemplateRenderer;
 import dev.pallattu.export.core.ExportTheme;
 import dev.pallattu.export.core.ExportValidationException;
 import java.io.ByteArrayOutputStream;
@@ -206,5 +207,41 @@ class PdfExporterTest {
     assertFalse(html.contains("<script"));
     assertFalse(html.contains("onload="));
     assertTrue(html.contains("aria-label=\"Safe chart\""));
+  }
+
+  @Test
+  void rendersJsonTemplateEndToEndToValidPdf() {
+    String templateJson = """
+        {
+          "version": 1,
+          "title": "{{reportName}}",
+          "sections": [
+            {
+              "title": "Monthly Breakdown",
+              "blocks": [
+                {
+                  "type": "table",
+                  "columns": [
+                    { "key": "month", "label": "Month", "align": "left", "format": "text" },
+                    { "key": "revenue", "label": "Revenue", "align": "right", "format": "currency" }
+                  ],
+                  "rows": [],
+                  "rowsBinding": "rows"
+                }
+              ]
+            }
+          ]
+        }
+        """;
+
+    ExportDocument doc = ExportTemplateRenderer.renderFromJson(templateJson, Map.of(
+        "reportName", "Scheduled Revenue PDF",
+        "rows", List.of(Map.of("month", "December", "revenue", 920000))
+    ));
+    ExportArtifact pdf = PdfExporter.export(doc);
+    String latin1 = new String(pdf.bytes(), StandardCharsets.ISO_8859_1);
+    assertTrue(latin1.startsWith("%PDF-1.4"));
+    assertTrue(latin1.contains("Scheduled Revenue PDF"));
+    assertTrue(latin1.contains("December"));
   }
 }

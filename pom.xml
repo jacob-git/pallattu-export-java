@@ -20,6 +20,20 @@
     </license>
   </licenses>
 
+  <scm>
+    <connection>scm:git:https://github.com/jacob-git/pallattu-export-java.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com:jacob-git/pallattu-export-java.git</developerConnection>
+    <url>https://github.com/jacob-git/pallattu-export-java</url>
+  </scm>
+
+  <developers>
+    <developer>
+      <id>jacob-git</id>
+      <name>Jacob George</name>
+      <url>https://github.com/jacob-git</url>
+    </developer>
+  </developers>
+
   <modules>
     <module>pallattu-export-core</module>
     <module>pallattu-pptx</module>
@@ -76,7 +90,56 @@
           <artifactId>maven-surefire-plugin</artifactId>
           <version>3.5.2</version>
         </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-source-plugin</artifactId>
+          <version>3.3.1</version>
+        </plugin>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-javadoc-plugin</artifactId>
+          <version>3.11.2</version>
+          <configuration>
+            <release>${maven.compiler.release}</release>
+            <doclint>none</doclint>
+            <failOnError>true</failOnError>
+          </configuration>
+        </plugin>
       </plugins>
     </pluginManagement>
   </build>
+
+  <profiles>
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-source-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-sources</id>
+                <goals>
+                  <goal>jar-no-fork</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-javadoc-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>attach-javadocs</id>
+                <goals>
+                  <goal>jar</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

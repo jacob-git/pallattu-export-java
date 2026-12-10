@@ -7,6 +7,7 @@ import dev.pallattu.export.core.ExportBlock;
 import dev.pallattu.export.core.ExportDocument;
 import dev.pallattu.export.core.ExportPageSettings;
 import dev.pallattu.export.core.ExportSection;
+import dev.pallattu.export.core.ExportTemplateRenderer;
 import dev.pallattu.export.core.ExportTheme;
 import dev.pallattu.export.core.ExportValidationException;
 import java.nio.ByteBuffer;
@@ -136,5 +137,36 @@ class PptxExporterTest {
     var m = java.util.regex.Pattern.compile("<p:pic>[\\s\\S]*?<a:ext cx=\"(\\d+)\" cy=\"(\\d+)\"/>").matcher(slide1);
     assertTrue(m.find());
     assertTrue(Integer.parseInt(m.group(2)) > 4_500_000);
+  }
+
+  @Test
+  void rendersJsonTemplateEndToEndToValidPptx() {
+    String templateJson = """
+        {
+          "version": 1,
+          "title": "{{deckTitle}}",
+          "sections": [
+            {
+              "title": "Highlights",
+              "blocks": [
+                {
+                  "type": "kpiRow",
+                  "items": [],
+                  "itemsBinding": "metrics"
+                }
+              ]
+            }
+          ]
+        }
+        """;
+
+    ExportDocument doc = ExportTemplateRenderer.renderFromJson(templateJson, Map.of(
+        "deckTitle", "Scheduled Executive Deck",
+        "metrics", List.of(Map.of("label", "MRR", "value", "$680K", "tone", "positive"))
+    ));
+    ExportArtifact pptx = PptxExporter.export(doc);
+    Map<String, byte[]> files = PptxZipSupport.readZip(pptx.bytes());
+    String slide2 = new String(files.get("ppt/slides/slide2.xml"), StandardCharsets.UTF_8);
+    assertTrue(slide2.contains("$680K"));
   }
 }

@@ -1,0 +1,17 @@
+# Pallattu Export for Java Roadmap
+
+Multi-module Java companion to `@pallattu/export`, sharing the `ExportDocument` v1 schema across JVM and Spring Boot backends.
+
+- [x] **J1: Core `ExportDocument` v1 model, validator & schema parity (`pallattu-export-core`)**
+  - Zero-dependency Java 17 immutable records (`ExportDocument`, `ExportSection`, `ExportTheme`, `ExportPageSettings`, `ExportMargins`, `ExportArtifact`) and sealed `ExportBlock` union covering all 9 block types (`HeadingBlock`, `TextBlock`, `KpiRowBlock`, `TableBlock`, `ImageBlock`, `SvgBlock`, `PageBreakBlock`, `SlideBreakBlock`, `SpeakerNotesBlock`).
+  - Implemented `ExportDocumentValidator` with deterministic field paths, duplicate column key checks, and credential scanning (`Bearer` tokens, `user:pass@` URLs), plus classpath-bundled `schemas/export-document.v1.schema.json`.
+  - Scaffolded `pallattu-pptx`, `pallattu-pdf`, and `pallattu-pdf-to-pptx` modules, Apache Maven Wrapper (`./mvnw`), and GitHub Actions CI matrix (Java 17 & 21); verified with `./mvnw -B verify` across all 4 modules.
+- [ ] **J2: Zero-dependency `.pptx` writer & existing corporate `.pptx` template filling (`pallattu-pptx`)**
+  - Implement pure-JDK `java.util.zip` + PresentationML writer (`PptxExporter.export(doc, options)`) supporting cover slides, light/dark themes, KPI cards, native paginated `<a:tbl>` tables, embedded PNG/JPEG charts, and speaker notes.
+  - Implement `PptxTemplateFiller` (`inspect` and `fill`) for uploaded `.pptx` decks: split XML `<a:r>` run `{{token}}` replacement, `<a:tbl>` row expansion, image swapping, slide cloning/removal, and appending branded slides inheriting the template's `slideLayout`.
+- [ ] **J3: Zero-dependency ISO 32000 `.pdf` writer & print HTML composer (`pallattu-pdf`)**
+  - Implement pure-JDK ISO 32000-1 PDF 1.4 writer (`PdfExporter.export(doc, options)`) with exact byte-offset `xref` tables, `/Outlines` section bookmarks, paginated tables, JPEG/PNG + RGBA `/SMask` image embedding, running headers/footers, and `buildPrintHtml()`.
+- [ ] **J4: PDFBox-powered PDF-to-PPTX conversion (`pallattu-pdf-to-pptx`)**
+  - Implement `PdfToPptxConverter` using Apache PDFBox 3 in both `VISUAL` mode (high-DPI page images + speaker notes) and `EDITABLE` mode (text coordinates via `PDFTextStripper`, font sizes, tables, and scanned-page fallback) with `%PDF-` / size / page cap enforcement.
+- [ ] **J5: Structured templates, JSON serialization, Spring Boot starter & Maven Central publishing**
+  - Implement `ExportTemplateRenderer` (`{{placeholders}}`, `when`, `repeatFor`), lightweight Jackson / JSON binding module, optional `pallattu-export-spring-boot-starter`, and Maven Central release workflow.

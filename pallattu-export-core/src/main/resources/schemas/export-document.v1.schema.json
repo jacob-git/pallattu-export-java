@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deck.pallattu.dev/schemas/export-document.v1.schema.json",
+  "title": "Pallattu ExportDocument v1",
+  "description": "Portable version 1 schema for generating PPTX, PDF, and Print HTML artifacts with @pallattu/export.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "title", "sections"],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "Schema version identifier (must be 1)."
+    },
+    "id": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string" },
+    "author": { "type": "string" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "locale": { "type": "string" },
+    "theme": { "$ref": "#/$defs/ExportTheme" },
+    "page": { "$ref": "#/$defs/ExportPageSettings" },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ExportSlideOrSection" }
+    },
+    "speakerNotes": { "type": "string" }
+  },
+  "$defs": {
+    "ExportTheme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": { "type": "string", "enum": ["light", "dark"] },
+        "fontFamily": { "type": "string" },
+        "accentColor": { "type": "string" },
+        "backgroundColor": { "type": "string" },
+        "textColor": { "type": "string" },
+        "mutedTextColor": { "type": "string" },
+        "borderColor": { "type": "string" }
+      }
+    },
+    "ExportMargins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["top", "right", "bottom", "left"],
+      "properties": {
+        "top": { "type": "number", "minimum": 0 },
+        "right": { "type": "number", "minimum": 0 },
+        "bottom": { "type": "number", "minimum": 0 },
+        "left": { "type": "number", "minimum": 0 }
+      }
+    },
+    "ExportPageSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pdfSize": { "type": "string", "enum": ["letter", "a4"] },
+        "orientation": { "type": "string", "enum": ["portrait", "landscape"] },
+        "slideAspect": { "type": "string", "enum": ["16:9", "4:3"] },
+        "marginsPt": { "$ref": "#/$defs/ExportMargins" },
+        "repeatTableHeaders": { "type": "boolean" },
+        "showPageNumbers": { "type": "boolean" },
+        "headerText": { "type": "string" },
+        "footerText": { "type": "string" }
+      }
+    },
+    "ExportSlideOrSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["blocks"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "pageBreakBefore": { "type": "boolean" },
+        "speakerNotes": { "type": "string" },
+        "blocks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ExportBlock" }
+        }
+      }
+    },
+    "ExportKpiItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value"],
+      "properties": {
+        "label": { "type": "string" },
+        "value": { "type": "string" },
+        "delta": { "type": "string" },
+        "tone": { "type": "string", "enum": ["neutral", "positive", "negative"] }
+      }
+    },
+    "ExportTableColumn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1 },
+        "label": { "type": "string" },
+        "align": { "type": "string", "enum": ["left", "center", "right"] },
+        "widthRatio": { "type": "number", "exclusiveMinimum": 0 },
+        "format": { "type": "string", "enum": ["text", "number", "currency", "percent", "date"] }
+      }
+    },
+    "ExportTableRow": {
+      "type": "object",
+      "additionalProperties": {
+        "type": ["string", "number", "boolean", "null"]
+      }
+    },
+    "ExportHeadingBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "level", "text"],
+      "properties": {
+        "type": { "const": "heading" },
+        "level": { "type": "integer", "enum": [1, 2, 3] },
+        "text": { "type": "string" }
+      }
+    },
+    "ExportTextBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "const": "text" },
+        "variant": { "type": "string", "enum": ["paragraph", "bullets", "callout"] },
+        "text": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "string" } },
+        "tone": { "type": "string", "enum": ["neutral", "info", "warning", "positive", "negative"] }
+      }
+    },
+    "ExportKpiRowBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "items"],
+      "properties": {
+        "type": { "const": "kpiRow" },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ExportKpiItem" }
+        }
+      }
+    },
+    "ExportTableBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "columns", "rows"],
+      "properties": {
+        "type": { "const": "table" },
+        "caption": { "type": "string" },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/ExportTableColumn" }
+        },
+        "rows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ExportTableRow" }
+        },
+        "totalsRow": { "$ref": "#/$defs/ExportTableRow" }
+      }
+    },
+    "ExportImageBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "alt"],
+      "properties": {
+        "type": { "const": "image" },
+        "dataUrl": { "type": "string" },
+        "mimeType": { "type": "string", "enum": ["image/png", "image/jpeg"] },
+        "widthPx": { "type": "number", "exclusiveMinimum": 0 },
+        "heightPx": { "type": "number", "exclusiveMinimum": 0 },
+        "fit": { "type": "string", "enum": ["contain", "cover", "scaleDown"] },
+        "alt": { "type": "string" },
+        "caption": { "type": "string" }
+      }
+    },
+    "ExportSvgBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "markup", "alt"],
+      "properties": {
+        "type": { "const": "svg" },
+        "markup": { "type": "string" },
+        "pngFallbackDataUrl": { "type": "string" },
+        "widthPx": { "type": "number", "exclusiveMinimum": 0 },
+        "heightPx": { "type": "number", "exclusiveMinimum": 0 },
+        "alt": { "type": "string" },
+        "caption": { "type": "string" }
+      }
+    },
+    "ExportPageBreakBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": { "type": { "const": "pageBreak" } }
+    },
+    "ExportSlideBreakBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": { "type": { "const": "slideBreak" } }
+    },
+    "ExportSpeakerNotesBlock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "text"],
+      "properties": {
+        "type": { "const": "speakerNotes" },
+        "text": { "type": "string" }
+      }
+    },
+    "ExportBlock": {
+      "oneOf": [
+        { "$ref": "#/$defs/ExportHeadingBlock" },
+        { "$ref": "#/$defs/ExportTextBlock" },
+        { "$ref": "#/$defs/ExportKpiRowBlock" },
+        { "$ref": "#/$defs/ExportTableBlock" },
+        { "$ref": "#/$defs/ExportImageBlock" },
+        { "$ref": "#/$defs/ExportSvgBlock" },
+        { "$ref": "#/$defs/ExportPageBreakBlock" },
+        { "$ref": "#/$defs/ExportSlideBreakBlock" },
+        { "$ref": "#/$defs/ExportSpeakerNotesBlock" }
+      ]
+    }
+  }
+}

@@ -14,11 +14,18 @@ Adopt only the artifact you need:
 
 ## Maven & Gradle Coordinates
 
-Standard Maven artifacts (`0.1.0`) work natively in both Maven and Gradle (`mavenCentral()` or `mavenLocal()` after `./mvnw -B install`) with no separate Gradle build required. Pre-built `0.1.0` JARs (main, `-sources`, and `-javadoc`) are also attached to [GitHub Releases](https://github.com/jacob-git/pallattu-export-java/releases).
+Artifacts (`0.1.0`) are published to [GitHub Packages](https://github.com/jacob-git/pallattu-export-java/packages) and attached to [GitHub Releases](https://github.com/jacob-git/pallattu-export-java/releases), and work natively in both Maven and Gradle (`mavenLocal()` also works after `./mvnw -B install`). Maven Central publishing profile (`-Prelease,central`) is configured in `pom.xml`.
 
 ### Maven (`pom.xml`)
 
 ```xml
+<repositories>
+  <repository>
+    <id>github</id>
+    <url>https://maven.pkg.github.com/jacob-git/pallattu-export-java</url>
+  </repository>
+</repositories>
+
 <!-- Core + PPTX only (zero third-party runtime dependencies) -->
 <dependency>
   <groupId>dev.pallattu</groupId>
@@ -39,6 +46,9 @@ Standard Maven artifacts (`0.1.0`) work natively in both Maven and Gradle (`mave
 ```kotlin
 repositories {
   mavenCentral()
+  maven {
+    url = uri("https://maven.pkg.github.com/jacob-git/pallattu-export-java")
+  }
   // mavenLocal() // Uncomment when testing local ./mvnw install builds
 }
 
@@ -53,6 +63,9 @@ dependencies {
 ```groovy
 repositories {
   mavenCentral()
+  maven {
+    url = uri('https://maven.pkg.github.com/jacob-git/pallattu-export-java')
+  }
   // mavenLocal() // Uncomment when testing local ./mvnw install builds
 }
 

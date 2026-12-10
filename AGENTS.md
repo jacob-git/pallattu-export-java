@@ -4,14 +4,13 @@ Architectural boundaries, dependency constraints, and workflow rules for `pallat
 
 ## Module Boundaries & Dependency Policy
 
-- **Zero third-party runtime dependencies in core products:** `pallattu-export-core`, `pallattu-pptx`, and `pallattu-pdf` must keep zero third-party runtime dependencies (standard JDK 17+ APIs only: `java.util.zip`, `java.nio.charset`, `java.time`, `javax.xml` / pure builders).
+- **Zero third-party runtime dependencies across every module:** All modules (`pallattu-export-core`, `pallattu-pptx`, `pallattu-pdf`, and any future module) must keep zero third-party runtime dependencies (standard JDK 17+ APIs only: `java.util.zip`, `java.nio.charset`, `java.time`, `javax.xml` / pure builders). JUnit 5 is permitted in `<scope>test</scope>` only.
 - **One-way internal dependencies:**
   - `pallattu-export-core`: zero internal dependencies.
   - `pallattu-pptx`: depends only on `pallattu-export-core`.
   - `pallattu-pdf`: depends only on `pallattu-export-core`.
-  - `pallattu-pdf-to-pptx`: depends on `pallattu-pptx` and `org.apache.pdfbox:pdfbox`. Never leak PDFBox into `core`, `pptx`, or `pdf`.
 - **Schema parity with `@pallattu/export`:** Keep `ExportDocument` v1 Java records, validation codes, and `pallattu-export-core/src/main/resources/schemas/export-document.v1.schema.json` synchronized with `@pallattu/export`.
-- **Framework isolation:** Spring Boot integration (`@Configuration`, auto-wiring, starter POM) belongs in a dedicated optional starter module (`J5`), never in `core`, `pptx`, or `pdf`.
+- **No framework runtime coupling:** Keep all published modules pure JDK 17+ without any third-party runtime dependencies.
 
 ## Java Standards
 

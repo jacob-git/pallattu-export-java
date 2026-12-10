@@ -11,7 +11,6 @@ Adopt only the artifact you need:
 | `pallattu-export-core` | `dev.pallattu:pallattu-export-core` | Zero | `ExportDocument` v1 immutable Java records, builder, deterministic field-path validator, credential guard, and bundled `export-document.v1.schema.json` |
 | `pallattu-pptx` | `dev.pallattu:pallattu-pptx` | Zero (depends only on `core`) | Direct ECMA-376 OpenXML `.pptx` generation and existing corporate `.pptx` template filling |
 | `pallattu-pdf` | `dev.pallattu:pallattu-pdf` | Zero (depends only on `core`) | Direct ISO 32000 `.pdf` generation and `@page` print-ready HTML composition |
-| `pallattu-pdf-to-pptx` | `dev.pallattu:pallattu-pdf-to-pptx` | Apache PDFBox (`org.apache.pdfbox:pdfbox`) | Optional conversion of uploaded external PDFs into visual or editable `.pptx` slides |
 
 ## Maven Coordinates
 
@@ -27,13 +26,6 @@ Adopt only the artifact you need:
 <dependency>
   <groupId>dev.pallattu</groupId>
   <artifactId>pallattu-pdf</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
-</dependency>
-
-<!-- Optional: external PDF-to-PPTX conversion (adds Apache PDFBox) -->
-<dependency>
-  <groupId>dev.pallattu</groupId>
-  <artifactId>pallattu-pdf-to-pptx</artifactId>
   <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
@@ -93,7 +85,7 @@ Uses the included Apache Maven Wrapper (requires JDK 17+):
 ./mvnw -B verify
 ```
 
-See [BACKLOG.md](BACKLOG.md) for current implementation status (`J1`, `J2`, and `J3` complete; `J4` and `J5` planned).
+See [BACKLOG.md](BACKLOG.md) for current implementation status (`J1`, `J2`, and `J3` complete; `J4` planned).
 
 ## License
 

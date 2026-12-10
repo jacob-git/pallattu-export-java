@@ -10,7 +10,7 @@
   <packaging>pom</packaging>
 
   <name>Pallattu Export for Java</name>
-  <description>Zero-dependency Java PPTX and PDF document generation and PDFBox-powered conversion sharing the Pallattu ExportDocument v1 contract.</description>
+  <description>Zero-dependency Java PPTX and PDF document generation and corporate PPTX template filling sharing the Pallattu ExportDocument v1 contract.</description>
   <url>https://github.com/jacob-git/pallattu-export-java</url>
 
   <licenses>
@@ -24,14 +24,12 @@
     <module>pallattu-export-core</module>
     <module>pallattu-pptx</module>
     <module>pallattu-pdf</module>
-    <module>pallattu-pdf-to-pptx</module>
   </modules>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>17</maven.compiler.release>
     <junit.version>5.11.4</junit.version>
-    <pdfbox.version>3.0.4</pdfbox.version>
   </properties>
 
   <dependencyManagement>
@@ -57,11 +55,6 @@
         <version>${junit.version}</version>
         <type>pom</type>
         <scope>import</scope>
-      </dependency>
-      <dependency>
-        <groupId>org.apache.pdfbox</groupId>
-        <artifactId>pdfbox</artifactId>
-        <version>${pdfbox.version}</version>
       </dependency>
     </dependencies>
   </dependencyManagement>

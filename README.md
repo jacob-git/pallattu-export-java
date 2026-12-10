@@ -12,7 +12,11 @@ Adopt only the artifact you need:
 | `pallattu-pptx` | `dev.pallattu:pallattu-pptx` | Zero (depends only on `core`) | Direct ECMA-376 OpenXML `.pptx` generation and existing corporate `.pptx` template filling |
 | `pallattu-pdf` | `dev.pallattu:pallattu-pdf` | Zero (depends only on `core`) | Direct ISO 32000 `.pdf` generation and `@page` print-ready HTML composition |
 
-## Maven Coordinates
+## Maven & Gradle Coordinates
+
+Standard Maven artifacts work natively in both Maven and Gradle (`mavenCentral()` or `mavenLocal()` for local snapshot testing) with no separate Gradle build required.
+
+### Maven (`pom.xml`)
 
 ```xml
 <!-- Core + PPTX only (zero third-party runtime dependencies) -->
@@ -28,6 +32,34 @@ Adopt only the artifact you need:
   <artifactId>pallattu-pdf</artifactId>
   <version>0.1.0-SNAPSHOT</version>
 </dependency>
+```
+
+### Gradle Kotlin DSL (`build.gradle.kts`)
+
+```kotlin
+repositories {
+  mavenCentral()
+  // mavenLocal() // Uncomment when testing local ./mvnw install builds
+}
+
+dependencies {
+  implementation("dev.pallattu:pallattu-pptx:0.1.0-SNAPSHOT")
+  implementation("dev.pallattu:pallattu-pdf:0.1.0-SNAPSHOT")
+}
+```
+
+### Gradle Groovy DSL (`build.gradle`)
+
+```groovy
+repositories {
+  mavenCentral()
+  // mavenLocal() // Uncomment when testing local ./mvnw install builds
+}
+
+dependencies {
+  implementation 'dev.pallattu:pallattu-pptx:0.1.0-SNAPSHOT'
+  implementation 'dev.pallattu:pallattu-pdf:0.1.0-SNAPSHOT'
+}
 ```
 
 ## Quick Example (`ExportDocument` v1 Model)
@@ -131,6 +163,16 @@ public class WeeklyReportScheduler {
     deliverReports(pdf, pptx);
   }
 }
+```
+
+## API Documentation (Javadoc)
+
+Aggregated Javadocs across all modules are published to [https://jacob-git.github.io/pallattu-export-java/](https://jacob-git.github.io/pallattu-export-java/).
+
+To generate aggregated Javadocs locally under `target/reports/apidocs/`:
+
+```bash
+./mvnw -B compile javadoc:aggregate
 ```
 
 ## Build & Verify Locally

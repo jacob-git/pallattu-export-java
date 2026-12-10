@@ -42,6 +42,9 @@ Adopt only the artifact you need:
 
 ```java
 import dev.pallattu.export.core.*;
+import dev.pallattu.export.pptx.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
@@ -61,7 +64,21 @@ ExportDocument doc = ExportDocument.builder("Quarterly Revenue Summary")
                 null)))))
     .build();
 
-ExportDocumentValidator.assertValid(doc);
+ExportArtifact pptx = PptxExporter.export(doc);
+Files.write(Path.of(pptx.fileName()), pptx.bytes());
+
+// Or inspect & fill an existing corporate .pptx template
+byte[] templateBytes = Files.readAllBytes(Path.of("company-template.pptx"));
+var info = PptxTemplateFiller.inspect(templateBytes);
+ExportArtifact filled = PptxTemplateFiller.fill(templateBytes, new PptxTemplateFiller.FillOptions(
+    Map.of("client", Map.of("name", "Northwind Traders")),
+    null, null, null, null,
+    List.of(new PptxTemplateFiller.AppendSlide(
+        ExportSection.of("Next Steps", List.of(ExportBlock.TextBlock.bullets(List.of("Approve Q1 budget")))),
+        null, null
+    )),
+    "empty", null, "Northwind Q4 Deck", "Analytics Team", "northwind-q4.pptx", null
+));
 ```
 
 ## Build & Verify Locally
@@ -72,7 +89,7 @@ Uses the included Apache Maven Wrapper (requires JDK 17+):
 ./mvnw -B verify
 ```
 
-See [BACKLOG.md](BACKLOG.md) for current implementation status (`J1` complete; `J2` through `J5` planned).
+See [BACKLOG.md](BACKLOG.md) for current implementation status (`J1` and `J2` complete; `J3` through `J5` planned).
 
 ## License
 

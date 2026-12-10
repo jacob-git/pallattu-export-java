@@ -14,7 +14,7 @@ Adopt only the artifact you need:
 
 ## Maven & Gradle Coordinates
 
-Standard Maven artifacts work natively in both Maven and Gradle (`mavenCentral()` or `mavenLocal()` for local snapshot testing) with no separate Gradle build required.
+Standard Maven artifacts (`0.1.0`) work natively in both Maven and Gradle (`mavenCentral()` or `mavenLocal()` after `./mvnw -B install`) with no separate Gradle build required. Pre-built `0.1.0` JARs (main, `-sources`, and `-javadoc`) are also attached to [GitHub Releases](https://github.com/jacob-git/pallattu-export-java/releases).
 
 ### Maven (`pom.xml`)
 
@@ -23,14 +23,14 @@ Standard Maven artifacts work natively in both Maven and Gradle (`mavenCentral()
 <dependency>
   <groupId>dev.pallattu</groupId>
   <artifactId>pallattu-pptx</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
 </dependency>
 
 <!-- Core + PDF only (zero third-party runtime dependencies) -->
 <dependency>
   <groupId>dev.pallattu</groupId>
   <artifactId>pallattu-pdf</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
@@ -43,8 +43,8 @@ repositories {
 }
 
 dependencies {
-  implementation("dev.pallattu:pallattu-pptx:0.1.0-SNAPSHOT")
-  implementation("dev.pallattu:pallattu-pdf:0.1.0-SNAPSHOT")
+  implementation("dev.pallattu:pallattu-pptx:0.1.0")
+  implementation("dev.pallattu:pallattu-pdf:0.1.0")
 }
 ```
 
@@ -57,8 +57,8 @@ repositories {
 }
 
 dependencies {
-  implementation 'dev.pallattu:pallattu-pptx:0.1.0-SNAPSHOT'
-  implementation 'dev.pallattu:pallattu-pdf:0.1.0-SNAPSHOT'
+  implementation 'dev.pallattu:pallattu-pptx:0.1.0'
+  implementation 'dev.pallattu:pallattu-pdf:0.1.0'
 }
 ```
 

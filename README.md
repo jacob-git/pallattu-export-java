@@ -42,6 +42,7 @@ Adopt only the artifact you need:
 
 ```java
 import dev.pallattu.export.core.*;
+import dev.pallattu.export.pdf.*;
 import dev.pallattu.export.pptx.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -65,7 +66,10 @@ ExportDocument doc = ExportDocument.builder("Quarterly Revenue Summary")
     .build();
 
 ExportArtifact pptx = PptxExporter.export(doc);
+ExportArtifact pdf = PdfExporter.export(doc);
+String printHtml = PdfExporter.buildPrintHtml(doc);
 Files.write(Path.of(pptx.fileName()), pptx.bytes());
+Files.write(Path.of(pdf.fileName()), pdf.bytes());
 
 // Or inspect & fill an existing corporate .pptx template
 byte[] templateBytes = Files.readAllBytes(Path.of("company-template.pptx"));
@@ -89,7 +93,7 @@ Uses the included Apache Maven Wrapper (requires JDK 17+):
 ./mvnw -B verify
 ```
 
-See [BACKLOG.md](BACKLOG.md) for current implementation status (`J1` and `J2` complete; `J3` through `J5` planned).
+See [BACKLOG.md](BACKLOG.md) for current implementation status (`J1`, `J2`, and `J3` complete; `J4` and `J5` planned).
 
 ## License
 
